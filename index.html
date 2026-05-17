@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>MERCADO - Lista de Compras</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e0e7f0 0%, #cdd9e9 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* container principal do app */
+    .app-container {
+      max-width: 850px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(2px);
+      border-radius: 3rem;
+      padding: 1.8rem;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255,255,255,0.6);
+    }
+
+    /* cabeçalho com logo redonda */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      background-color: #F9D900;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 14px rgba(0,0,0,0.2), inset 0 2px 4px rgba(255,255,200,0.8);
+      transition: transform 0.2s ease;
+    }
+
+    .logo svg {
+      width: 48px;
+      height: 48px;
+      filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+    }
+
+    .logo:hover {
+      transform: scale(1.02);
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1e3c2c, #2a5a3a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    /* card único */
+    .single-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255,255,220,0.7);
+    }
+
+    /* abas centralizadas e ajustadas */
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      background: #f8fafc;
+      padding: 0.5rem;
+      border-radius: 3rem;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0.9rem 1.2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .tab-btn.active {
+      background: #F9D900;
+      color: #1f3b2c;
+      box-shadow: 0 4px 12px rgba(249, 217, 0, 0.3);
+      transform: scale(1.02);
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: #eef2ff;
+      color: #334155;
+      transform: translateY(-1px);
+    }
+
+    /* conteúdo das abas */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* formulário */
+    .form-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+    }
+
+    .form-group input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 2rem;
+      border: 1px solid #e2e8f0;
+      font-size: 1rem;
+      background: #fff;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #F9D900;
+      box-shadow: 0 0 0 3px rgba(249, 217, 0, 0.2);
+    }
+
+    /* botões */
+    .btn {
+      border: none;
+      background: #2c5e3f;
+      color: white;
+      font-weight: 600;
+      padding: 0.7rem 1.3rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: #F9B81B;
+      color: #2d2b1f;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: #ffa500;
+      transform: scale(0.97);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+
+    .btn-danger {
+      background: #c7362b;
+    }
+
+    .btn-danger:hover {
+      background: #a82318;
+    }
+
+    .btn-outline {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+
+    /* listas */
+    .items-list {
+      list-style: none;
+      margin-top: 0.8rem;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    /* scroll personalizado */
+    .items-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .items-list::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    .items-list::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .item-li {
+      background: #fef9e6;
+      margin: 12px 0;
+      padding: 12px 18px;
+      border-radius: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: all 0.2s;
+      border: 1px solid #fff3db;
+    }
+
+    .item-li:hover {
+      transform: translateX(4px);
+      background: #fff7e8;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: #2a4e35;
+      word-break: break-word;
+      flex: 2;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .check-btn, .delete-btn {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+    }
+
+    .check-btn {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .check-btn:hover {
+      background: #bbf7d0;
+      transform: scale(1.08);
+    }
+
+    .delete-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .delete-btn:hover {
+      background: #fecaca;
+      transform: scale(1.08);
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #94a3b8;
+      padding: 2rem;
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+    /* topo do carrinho */
+    .cart-header-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    hr {
+      margin: 15px 0;
+      border-color: #f1e5c0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 1.8rem;
+      font-size: 0.75rem;
+      color: #5a6e5e;
+      background: rgba(255,255,240,0.5);
+      padding: 0.7rem;
+      border-radius: 3rem;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1f3b2c;
+      margin-bottom: 1rem;
+      padding-left: 0.8rem;
+      border-left: 5px solid #F9D900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 550px) {
+      .app-container {
+        padding: 1rem;
+      }
+      .tab-btn {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.95rem;
+      }
+      .btn {
+        padding: 0.5rem 1rem;
+      }
+      .item-li {
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo">
+        <!-- Carrinho de mercado SVG -->
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1H4L5.5 7M7 17H18L20 5H5.5M7 17L5.5 7M7 17L3 21H20L18 17M16 21C16 22.1046 15.1046 23 14 23C12.8954 23 12 22.1046 12 21C12 19.8954 12.8954 19 14 19C15.1046 19 16 19.8954 16 21ZM22 21C22 22.1046 21.1046 23 20 23C18.8954 23 18 22.1046 18 21C18 19.8954 18.8954 19 20 19C21.1046 19 22 19.8954 22 21Z" stroke="#2c3e2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <circle cx="7" cy="17" r="1.2" fill="#2c5e3f" stroke="none"/>
+          <circle cx="18" cy="17" r="1.2" fill="#2c5e3f" stroke="none"/>
+        </svg>
+      </div>
+      <h1>MERCADO</h1>
+    </div>
+    <div><span style="background: #fff3cf; padding: 6px 16px; border-radius: 40px; font-weight:500; font-size:0.85rem;">✓ marque e mova → 🛒</span></div>
+  </div>
+
+  <!-- Card único com abas centralizadas -->
+  <div class="single-card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="lista">
+        🛒 Lista de Compras
+      </button>
+      <button class="tab-btn" data-tab="carrinho">
+        🛍️ Meu Carrinho
+      </button>
+    </div>
+
+    <!-- Aba Lista de Compras -->
+    <div class="tab-content active" id="tab-lista">
+      <div class="section-title">
+        <span>➕</span> Adicionar novo item
+      </div>
+      <div class="form-group">
+        <input type="text" id="novoItemNome" placeholder="Digite o nome do item (ex: Arroz, Leite, Café...)" autocomplete="off">
+        <button id="salvarItemBtn" class="btn btn-primary">💾 Salvar Item</button>
+      </div>
+      
+      <div class="section-title">
+        <span>📋</span> Itens na lista de compras
+      </div>
+      <ul class="items-list" id="listaDeComprasUl">
+        <li class="empty-message">✨ Nenhum item adicionado ainda. Adicione acima!</li>
+      </ul>
+    </div>
+
+    <!-- Aba Meu Carrinho -->
+    <div class="tab-content" id="tab-carrinho">
+      <div class="cart-header-actions">
+        <button id="excluirTodosBtn" class="btn btn-outline" style="background:#fff1f0; color:#b91c1c; border-color:#fecaca;">🗑️ Excluir todos os itens</button>
+      </div>
+      <ul class="items-list" id="carrinhoUl">
+        <li class="empty-message">🛒 Carrinho vazio. Marque os ✓ nos itens da lista de compras!</li>
+      </ul>
+    </div>
+  </div>
+  <footer>✔️ Clique em ✓ ao lado do item na lista → move para o carrinho | 🗑️ Excluir itens do carrinho individual ou todos</footer>
+</div>
+
+<script>
+  // ---------- ESTADOS ----------
+  let listaItems = [];      // itens na lista de compras
+  let carrinhoItems = [];   // itens no carrinho
+  let nextId = 1;
+
+  // Referências DOM
+  const novoItemInput = document.getElementById('novoItemNome');
+  const salvarItemBtn = document.getElementById('salvarItemBtn');
+  const listaUl = document.getElementById('listaDeComprasUl');
+  const carrinhoUl = document.getElementById('carrinhoUl');
+  const excluirTodosBtn = document.getElementById('excluirTodosBtn');
+  
+  // Abas
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  // ---------- FUNÇÕES DE RENDER ----------
+  function renderListaCompras() {
+    if (!listaUl) return;
+    listaUl.innerHTML = '';
+    if (listaItems.length === 0) {
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'empty-message';
+      emptyLi.innerText = '📭 Nenhum item na lista. Adicione itens acima!';
+      listaUl.appendChild(emptyLi);
+      return;
+    }
+
+    listaItems.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'item-li';
+      li.dataset.id = item.id;
+
+      const nomeSpan = document.createElement('span');
+      nomeSpan.className = 'item-name';
+      nomeSpan.innerText = item.nome;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'item-actions';
+
+      // Botão check (✓) - mover para o carrinho
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'check-btn';
+      checkBtn.innerHTML = '✓';
+      checkBtn.title = 'Mover para o carrinho';
+      checkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moverParaCarrinho(item.id);
+      });
+
+      actionsDiv.appendChild(checkBtn);
+      li.appendChild(nomeSpan);
+      li.appendChild(actionsDiv);
+      listaUl.appendChild(li);
+    });
+  }
+
+  function renderCarrinho() {
+    if (!carrinhoUl) return;
+    carrinhoUl.innerHTML = '';
+    if (carrinhoItems.length === 0) {
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'empty-message';
+      emptyLi.innerText = '🛒 Carrinho vazio. Marque os ✓ nos itens da lista de compras.';
+      carrinhoUl.appendChild(emptyLi);
+      return;
+    }
+
+    carrinhoItems.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'item-li';
+      li.dataset.id = item.id;
+
+      const nomeSpan = document.createElement('span');
+      nomeSpan.className = 'item-name';
+      nomeSpan.innerText = item.nome;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'item-actions';
+
+      // Botão excluir (lixeira) no carrinho
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.innerHTML = '🗑️';
+      deleteBtn.title = 'Excluir item do carrinho';
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        excluirItemCarrinho(item.id);
+      });
+
+      actionsDiv.appendChild(deleteBtn);
+      li.appendChild(nomeSpan);
+      li.appendChild(actionsDiv);
+      carrinhoUl.appendChild(li);
+    });
+  }
+
+  // Adicionar item na lista de compras
+  function adicionarItemNaLista(nomeItem) {
+    const nome = nomeItem.trim();
+    if (nome === "") {
+      alert("Por favor, digite o nome do item.");
+      return false;
+    }
+    
+    // Verificar duplicidade (opcional para evitar repetição exata)
+    const existe = listaItems.some(item => item.nome.toLowerCase() === nome.toLowerCase());
+    if (existe) {
+      alert("Este item já está na lista de compras!");
+      return false;
+    }
+    
+    const novoItem = {
+      id: nextId++,
+      nome: nome,
+    };
+    listaItems.push(novoItem);
+    renderListaCompras();
+    return true;
+  }
+
+  // Mover da lista para o carrinho (quando clica no ✓)
+  function moverParaCarrinho(itemId) {
+    const index = listaItems.findIndex(i => i.id === itemId);
+    if (index === -1) return;
+    
+    const [itemMovido] = listaItems.splice(index, 1);
+    carrinhoItems.push({ id: itemMovido.id, nome: itemMovido.nome });
+    
+    renderListaCompras();
+    renderCarrinho();
+  }
+
+  // Excluir item individual do carrinho
+  function excluirItemCarrinho(itemId) {
+    const index = carrinhoItems.findIndex(i => i.id === itemId);
+    if (index !== -1) {
+      carrinhoItems.splice(index, 1);
+      renderCarrinho();
+    }
+  }
+
+  // Excluir TODOS os itens do carrinho
+  function excluirTodosItensCarrinho() {
+    if (carrinhoItems.length === 0) {
+      alert("Carrinho já está vazio.");
+      return;
+    }
+    if (confirm("⚠️ Tem certeza que deseja excluir TODOS os itens do carrinho?")) {
+      carrinhoItems = [];
+      renderCarrinho();
+    }
+  }
+
+  // Função para salvar item (usada pelo botão e Enter)
+  function handleSalvarItem() {
+    const nome = novoItemInput.value;
+    if (adicionarItemNaLista(nome)) {
+      novoItemInput.value = '';
+      novoItemInput.focus();
+    }
+  }
+
+  // ---------- CONTROLE DAS ABAS (centralizadas e totalmente dentro do card) ----------
+  function switchTab(tabId) {
+    // Atualizar botões
+    tabBtns.forEach(btn => {
+      if (btn.dataset.tab === tabId) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+    
+    // Atualizar conteúdos
+    tabContents.forEach(content => {
+      if (content.id === `tab-${tabId}`) {
+        content.classList.add('active');
+      } else {
+        content.classList.remove('active');
+      }
+    });
+  }
+
+  // Eventos das abas
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tabId = btn.dataset.tab;
+      switchTab(tabId);
+    });
+  });
+
+  // ---------- EVENTOS DOS BOTÕES ----------
+  salvarItemBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleSalvarItem();
+  });
+
+  novoItemInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSalvarItem();
+    }
+  });
+
+  excluirTodosBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    excluirTodosItensCarrinho();
+  });
+
+  // ---------- DADOS DE DEMONSTRAÇÃO INICIAL (itens exemplo) ----------
+  function inicializarDemo() {
+    listaItems = [
+      { id: nextId++, nome: "Arroz Integral" },
+      { id: nextId++, nome: "Feijão Preto" },
+      { id: nextId++, nome: "Macarrão" },
+      { id: nextId++, nome: "Azeite de Oliva" },
+      { id: nextId++, nome: "Tomate" }
+    ];
+    carrinhoItems = [];
+    renderListaCompras();
+    renderCarrinho();
+  }
+
+  inicializarDemo();
+  
+  // Funcionalidades totalmente mantidas:
+  // ✅ Apenas um card com abas "Lista de Compras" e "Meu Carrinho" (centralizadas e sem cortes)
+  // ✅ Ao clicar em "Lista de Compras": exibe formulário com input + botão salvar
+  // ✅ Itens salvos listados abaixo, cada um com ✓ (check)
+  // ✅ Clique no ✓ move o item da lista para o carrinho
+  // ✅ Aba "Meu Carrinho": lista os itens movidos, cada um com botão excluir individual
+  // ✅ Botão "Excluir todos os itens" no topo do carrinho
+  // ✅ Layout responsivo e experiência fluida
+</script>
+</body>
+</html>
